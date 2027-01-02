@@ -2,10 +2,12 @@ EAPI=8
 inherit desktop xdg-utils
 
 DESCRIPTION="Thorium Browser (binary, installed from upstream .deb)"
-HOMEPAGE="https://thorium.rocks"
+HOMEPAGE="https://thorium.rocks https://github.com/gz83/thorium"
+# The main repository has no builds after M138. A collaborator keeps Thorium
+# current in this fork, and labels the builds beta until they are merged.
 SRC_URI="
-  amd64? ( https://github.com/Alex313031/thorium/releases/download/M138Beta1/thorium-browser_138.0.7204.193_BETA_1.deb -> thorium_amd64_138.0.7204.193_BETA_1.deb )
-  https://thorium.rocks/imgs/thorium.svg -> thorium-browser.svg
+  amd64? ( https://github.com/gz83/thorium/releases/download/M${PV}/thorium-browser_${PV}_SSE3.deb -> ${P}-amd64.deb )
+  https://raw.githubusercontent.com/gz83/thorium/M${PV}/logos/NEW/thorium.svg -> ${P}.svg
 "
 
 LICENSE="BSD"
@@ -14,7 +16,9 @@ KEYWORDS="amd64"
 RESTRICT="strip mirror"
 
 RDEPEND="
+  app-accessibility/at-spi2-core:2
   dev-libs/expat
+  dev-libs/glib:2
   dev-libs/nspr
   dev-libs/nss
   dev-libs/icu
@@ -25,8 +29,10 @@ RDEPEND="
   media-libs/libwebp
   media-libs/mesa
   media-libs/woff2
+  net-print/cups
   sys-apps/dbus
   sys-libs/zlib[minizip]
+  virtual/libudev
   x11-libs/cairo
   x11-libs/gdk-pixbuf:2
   x11-libs/gtk+:3
@@ -49,7 +55,7 @@ S="${WORKDIR}"
 QA_PREBUILT="*"
 
 src_unpack() {
-  ar x "${DISTDIR}/thorium_amd64_138.0.7204.193_BETA_1.deb" || die
+  ar x "${DISTDIR}/${P}-amd64.deb" || die
   local tarball=
   for tarball in data.tar.zst data.tar.xz data.tar.gz; do
     if [[ -f ${tarball} ]]; then
@@ -115,7 +121,7 @@ EOF
 
   # Install upstream SVG icon to hicolor
   install -d "${D}/usr/share/icons/hicolor/scalable/apps" || die
-  install -m644 "${DISTDIR}/thorium-browser.svg" \
+  install -m644 "${DISTDIR}/${P}.svg" \
     "${D}/usr/share/icons/hicolor/scalable/apps/thorium-browser.svg" || die
 
   # Also install PNG sizes for themes that prefer raster icons
