@@ -4,7 +4,8 @@ inherit xdg-utils
 
 DESCRIPTION="Hytale Launcher (Native Linux, self-updating)"
 HOMEPAGE="https://hytale.com"
-MY_PV_FULL="${PV}-00b733c"
+MY_BUILD="87a7459"
+MY_PV_FULL="${PV}-${MY_BUILD}"
 SRC_URI="amd64? ( https://launcher.hytale.com/builds/release/linux/amd64/hytale-launcher-${MY_PV_FULL}.zip -> ${P}-${MY_PV_FULL}.zip )"
 
 LICENSE="all-rights-reserved"
@@ -20,8 +21,17 @@ RDEPEND="
   x11-libs/gdk-pixbuf:2
 "
 
+BDEPEND="app-arch/unzip"
+
 S="${WORKDIR}"
 QA_PREBUILT="*"
+
+src_unpack() {
+  # There is extra data in front of the archive. unzip skips it, but exits with
+  # status 1 for the warning, which unpack() takes for a failure.
+  unzip -qo "${DISTDIR}/${P}-${MY_PV_FULL}.zip"
+  [[ $? -le 1 ]] || die "Failed to unpack the launcher"
+}
 
 src_install() {
   exeinto /opt/${PN}
