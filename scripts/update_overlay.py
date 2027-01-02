@@ -234,6 +234,14 @@ CONFIGS: tuple[PackageConfig, ...] = (
         asset_pattern=r"^rusus-(?P<version>[0-9.]+)\.tar\.xz$",
         distfile_name=lambda v: f"rusus-{v}.tar.xz",
     ),
+    PackageConfig(
+        package_name="rusus-bin",
+        category="sys-block",
+        directory="sys-block/rusus-bin",
+        repo="PulsarMC/Rusus",
+        asset_pattern=r"^rusus_(?P<version>[0-9.]+)-1_amd64\.deb$",
+        distfile_name=lambda v: f"rusus-bin-{v}.deb",
+    ),
 )
 
 
