@@ -17,17 +17,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.x"
 
       - name: Run updater
+        env:
+          # Without a token the API allows 60 requests an hour per runner address.
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/update_overlay.py
 
+      # Packages that fail turn the run red and are left out of the commit, but do
+      # not hold back the others.
+      - name: Test the updated packages
+        id: test
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test_updates.py --revert
+
       - name: Commit and push changes
+        if: ${{ !cancelled() && steps.test.outputs.checked == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

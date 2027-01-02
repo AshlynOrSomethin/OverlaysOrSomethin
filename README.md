@@ -59,12 +59,17 @@ sudo emaint sync -r OverlaysOrSomethin
 
 This repo includes:
 - `scripts/update_overlay.py`
+- `scripts/test_updates.py` and `scripts/install_test.sh`
 - `.github/workflows/update-ebuilds.yml`
 
 What it does:
-- Checks latest GitHub releases for supported packages.
+- Checks the latest upstream releases for supported packages.
 - Renames ebuilds when version bumps are found.
-- Rebuilds package `Manifest` files (DIST and EBUILD hashes).
+- Rebuilds package `Manifest` files (DIST and EBUILD hashes), and fixes stale hashes of manually maintained packages.
+- Fails the run if any package could not be updated, after committing the others.
+- Refuses an update that Portage could not install, because of an invalid version or an ebuild that downloads something else than the release.
+- Installs every updated package in a Gentoo container, and leaves out the ones that fail or come out incomplete.
+- Warns on the page of the workflow run when a repackaged or mirrored package falls behind the original project.
 - Mirrors Gentoo `www-client/firefox` source ebuilds/files daily.
 - Commits and pushes changes automatically from GitHub Actions.
 - Prints unmanaged package paths that still require manual maintenance.
@@ -84,6 +89,15 @@ Currently automated package updates:
 - `x11-misc/dux-files` (source build from the vendored release tarball)
 - `sys-block/rusus` (source build from the vendored release tarball)
 - `sys-block/rusus-bin`
+- `net-misc/localsend-bin`
+- `app-misc/fetchcord`
+- `app-editors/sublime-merge`
+- `games-action/hytale-launcher-bin`
+- `media-fonts/apple-fonts`
+- `media-fonts/nerd-fonts`
+- `www-client/thorium-bin` (beta builds from the `gz83/thorium` fork)
+- `net-misc/mqtt-explorer-bin`
+- `games-util/nbtexplorer-bin`
 - `www-client/firefox` (source mirror for `:esr` and `:rapid`)
 
 Run manually in CI:
@@ -97,6 +111,17 @@ python3 scripts/update_overlay.py
 Dry-run locally:
 ```bash
 python3 scripts/update_overlay.py --dry-run
+```
+
+Update a single package:
+```bash
+python3 scripts/update_overlay.py --only localsend-bin
+```
+
+Test-install the changed packages, or the given ones (needs Docker or Podman):
+```bash
+python3 scripts/test_updates.py
+python3 scripts/test_updates.py net-misc/localsend-bin
 ```
 
 ## Notes
@@ -116,6 +141,15 @@ The updater currently auto-version/manifests these packages:
 - `x11-misc/dux-files` (source build from the vendored release tarball)
 - `sys-block/rusus` (source build from the vendored release tarball)
 - `sys-block/rusus-bin`
+- `net-misc/localsend-bin`
+- `app-misc/fetchcord`
+- `app-editors/sublime-merge`
+- `games-action/hytale-launcher-bin`
+- `media-fonts/apple-fonts`
+- `media-fonts/nerd-fonts`
+- `www-client/thorium-bin` (beta builds from the `gz83/thorium` fork)
+- `net-misc/mqtt-explorer-bin`
+- `games-util/nbtexplorer-bin`
 - `www-client/firefox` (source mirror for `:esr` and `:rapid`)
 
 For local custom Firefox patches, use Portage user patches:
