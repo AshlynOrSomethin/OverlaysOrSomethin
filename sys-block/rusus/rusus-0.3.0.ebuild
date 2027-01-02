@@ -15,15 +15,16 @@ LICENSE="GPL-3+"
 # Crates
 LICENSE+=" Apache-2.0 BSD BSD-2 CC0-1.0 ISC MIT MPL-2.0 Unicode-3.0 ZLIB"
 SLOT="0"
-KEYWORDS="~amd64"
+KEYWORDS="~amd64 ~x86"
 IUSE="+gui +webui"
 RESTRICT="mirror"
 
 # Most of the libraries are loaded at run time.
 RDEPEND="
-  sys-apps/util-linux
-  sys-fs/dosfstools
+  app-arch/wimlib
+  sys-fs/exfatprogs
   sys-fs/ntfs3g[ntfsprogs]
+  sys-fs/udftools
   gui? (
     dev-libs/wayland
     sys-auth/polkit

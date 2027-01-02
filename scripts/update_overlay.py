@@ -373,7 +373,13 @@ CONFIGS: tuple[PackageConfig, ...] = (
         directory="sys-block/rusus-bin",
         repo="PulsarMC/Rusus",
         asset_pattern=r"^rusus_(?P<version>[0-9.]+)-1_amd64\.deb$",
-        distfile_name=lambda v: f"rusus-bin-{v}.deb",
+        distfile_name=lambda v: f"rusus-bin-{v}-amd64.deb",
+        extra_distfiles=lambda v: [
+            (
+                f"rusus-bin-{v}-x86.deb",
+                f"https://github.com/PulsarMC/Rusus/releases/download/v{v}/rusus_{v}-1_i386.deb",
+            )
+        ],
     ),
     PackageConfig(
         package_name="localsend-bin",

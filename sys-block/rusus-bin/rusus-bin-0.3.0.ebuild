@@ -6,24 +6,29 @@ MY_PN="${PN%-bin}"
 
 DESCRIPTION="Create bootable USB drives from Windows and Linux images (binary package)"
 HOMEPAGE="https://github.com/PulsarMC/Rusus"
-SRC_URI="https://github.com/PulsarMC/Rusus/releases/download/v${PV}/${MY_PN}_${PV}-1_amd64.deb -> ${P}.deb"
+BASE_URI="https://github.com/PulsarMC/Rusus/releases/download/v${PV}/${MY_PN}_${PV}-1"
+SRC_URI="
+  amd64? ( ${BASE_URI}_amd64.deb -> ${P}-amd64.deb )
+  x86? ( ${BASE_URI}_i386.deb -> ${P}-x86.deb )
+"
 S="${WORKDIR}"
 
 LICENSE="GPL-3+"
 # Crates
 LICENSE+=" Apache-2.0 BSD BSD-2 CC0-1.0 ISC MIT MPL-2.0 Unicode-3.0 ZLIB"
 SLOT="0"
-KEYWORDS="-* ~amd64"
+KEYWORDS="-* ~amd64 ~x86"
 RESTRICT="mirror strip"
 
 # Most of the libraries are loaded at run time.
 RDEPEND="
   !sys-block/rusus
+  app-arch/wimlib
   dev-libs/wayland
-  sys-apps/util-linux
   sys-auth/polkit
-  sys-fs/dosfstools
+  sys-fs/exfatprogs
   sys-fs/ntfs3g[ntfsprogs]
+  sys-fs/udftools
   x11-libs/libX11
   x11-libs/libXcursor
   x11-libs/libXi
