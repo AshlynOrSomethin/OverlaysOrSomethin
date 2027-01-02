@@ -4,7 +4,7 @@ inherit xdg-utils
 
 DESCRIPTION="MQTT Explorer binary package"
 HOMEPAGE="https://github.com/thomasnordquist/MQTT-Explorer"
-MY_PV="${PV/_/-}"
+MY_PV="${PV/_beta/-beta.}"
 SRC_URI="amd64? ( https://github.com/thomasnordquist/MQTT-Explorer/releases/download/v${MY_PV}/MQTT-Explorer_${MY_PV}_amd64.deb -> ${P}.deb )"
 
 LICENSE="CC-BY-ND-4.0"
